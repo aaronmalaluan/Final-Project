@@ -958,6 +958,7 @@ function limitDateYear(input) {
     if (match) input.value = `${match[1].slice(0, 4)}-${match[2]}`;
   });
 }
+limitDateYear(assistanceDeadlineInput);
 limitDateYear($("#eventForm input[name='event_date']"));
 limitDateYear($("#lostFoundForm input[name='date_reported']"));
 $("#assistanceForm").addEventListener("submit", async (e) => {
