@@ -124,6 +124,20 @@ CREATE TABLE lost_found (
 -- ALTER TABLE lost_found
 --     ADD COLUMN category ENUM('Gadgets', 'Pets', 'Money', 'Other') DEFAULT 'Other';
 
+-- Archive storage for concern reports and lost-and-found listings.
+CREATE TABLE archived_records (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    entity_type ENUM('concern', 'lost_found') NOT NULL,
+    source_id BIGINT NOT NULL,
+    record_data JSON NOT NULL,
+    archived_by INT NOT NULL,
+    archived_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    UNIQUE KEY unique_archived_record (entity_type, source_id),
+    KEY idx_archived_records_date (archived_at),
+    FOREIGN KEY (archived_by) REFERENCES users(id)
+);
+
 -- 9. FEEDBACK
 CREATE TABLE feedback (
     id INT AUTO_INCREMENT PRIMARY KEY,

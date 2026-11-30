@@ -638,12 +638,34 @@
             <div class="form-card dashboard-table-wrap">
               <div class="section-heading">
                 <div>
+                  <h3>Archive</h3>
+                  <p class="muted">Archived concern reports and Lost &amp; Found listings.</p>
+                </div>
+                <button class="btn btn-outline btn-small" id="refreshArchiveBtn" type="button">
+                  Refresh
+                </button>
+              </div>
+              <div id="archiveList" class="stack-list">
+                <div class="empty-state">Loading archived records...</div>
+              </div>
+            </div>
+            <div class="form-card dashboard-table-wrap">
+              <div class="section-heading">
+                <div>
                   <h3>Resident feedback</h3>
                   <p class="muted">Feedback and suggestions submitted by residents.</p>
                 </div>
                 <button class="btn btn-outline btn-small" id="refreshFeedbackBtn" type="button">
                   Refresh
                 </button>
+              </div>
+              <div id="feedbackRatingFilters" class="feedback-rating-filters" role="group" aria-label="Filter resident feedback by rating">
+                <button class="feedback-rating-filter is-active" type="button" data-feedback-rating="all" aria-pressed="true">ALL</button>
+                <button class="feedback-rating-filter" type="button" data-feedback-rating="5" aria-pressed="false">5</button>
+                <button class="feedback-rating-filter" type="button" data-feedback-rating="4" aria-pressed="false">4</button>
+                <button class="feedback-rating-filter" type="button" data-feedback-rating="3" aria-pressed="false">3</button>
+                <button class="feedback-rating-filter" type="button" data-feedback-rating="2" aria-pressed="false">2</button>
+                <button class="feedback-rating-filter" type="button" data-feedback-rating="1" aria-pressed="false">1</button>
               </div>
               <div id="officialFeedbackList" class="stack-list">
                 <div class="empty-state">Loading feedback...</div>

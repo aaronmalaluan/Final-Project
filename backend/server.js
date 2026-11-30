@@ -63,6 +63,7 @@ app.use('/api/assistance', require('./routes/assistanceRoutes'));
 app.use('/api/lost-found', require('./routes/lostFoundRoutes'));
 app.use('/api/feedback', require('./routes/feedbackRoutes'));
 app.use('/api/analytics', require('./routes/analyticsRoutes'));
+app.use('/api/archive', require('./routes/archiveRoutes'));
 
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 

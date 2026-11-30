@@ -901,6 +901,46 @@ nav {
   gap: 10px;
 }
 
+.feedback-rating-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.feedback-rating-filter {
+  min-width: 42px;
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.feedback-rating-filter:first-child {
+  min-width: 66px;
+}
+
+.feedback-rating-filter.is-active {
+  border-color: var(--primary-dark);
+  background: var(--primary-dark);
+  color: #fff;
+}
+
+.feedback-item[hidden] {
+  display: none;
+}
+
+.feedback-item h4 {
+  margin: 0 0 5px;
+  font-size: 13px;
+}
+
 .list-item {
   border-radius: 14px;
   padding: 16px;

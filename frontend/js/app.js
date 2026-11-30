@@ -411,7 +411,7 @@ async function loadLostFound() {
                 <option ${status === "Lost" ? "selected" : ""}>Lost</option>
                 <option ${status === "Found" ? "selected" : ""}>Found</option>
                 <option ${status === "Returned" ? "selected" : ""}>Returned</option>
-              </select><button class="btn btn-outline btn-small" data-lost-found-update="${escapeHTML(item.id)}">Update</button>${deleteButton}</div>`
+              </select><button class="btn btn-outline btn-small" data-lost-found-update="${escapeHTML(item.id)}">Update</button><button class="btn btn-outline btn-small" data-archive-type="lost_found" data-archive-id="${escapeHTML(item.id)}">Archive</button>${deleteButton}</div>`
             : "";
           const category = item.category
             ? `<p><strong>Category:</strong> ${escapeHTML(item.category)}</p>`
@@ -523,6 +523,47 @@ async function loadDashboard() {
     $("#manageConcernList").innerHTML = error;
   }
   await loadFeedback();
+  await loadArchivedRecords();
+}
+async function loadArchivedRecords() {
+  const box = $("#archiveList");
+  if (!box || !currentUser || !["official", "admin"].includes(currentUser.role)) {
+    return;
+  }
+  box.innerHTML = '<div class="empty-state">Loading archived records...</div>';
+  try {
+    const result = await api("/archive");
+    const records = result.records || result.data || result || [];
+    box.innerHTML =
+      Array.isArray(records) && records.length
+        ? records.map(renderArchivedRecord).join("")
+        : '<div class="empty-state">No records have been archived.</div>';
+  } catch (err) {
+    box.innerHTML = `<div class="empty-state">${escapeHTML(err.message)}</div>`;
+  }
+}
+function renderArchivedRecord(archive) {
+  const record = archive.record_data || {};
+  const isConcern = archive.entity_type === "concern";
+  const title = isConcern
+    ? record.title || "Concern report"
+    : record.item_name || "Lost and found listing";
+  const details = isConcern
+    ? [
+        record.category,
+        record.location,
+        record.status,
+        record.resident_name && `Submitted by ${record.resident_name}`,
+      ]
+    : [
+        record.category,
+        record.location,
+        record.item_status,
+      ];
+  const description = record.description
+    ? `<p>${escapeHTML(record.description)}</p>`
+    : "";
+  return `<div class="list-item archived-record"><div><span class="eyebrow">${isConcern ? "Concern report" : "Lost &amp; Found"}</span><h4>${escapeHTML(title)}</h4><p>${details.filter(Boolean).map(escapeHTML).join(" · ")}</p>${description}<p class="meta">Archived ${formatDate(archive.archived_at)}</p></div><div class="status-actions"><button class="btn btn-outline btn-small" data-unarchive-id="${escapeHTML(archive.id)}">Unarchive</button></div></div>`;
 }
 function renderRecentOfficialConcern(item) {
   const details = [item.category, item.location]
@@ -543,7 +584,7 @@ function renderManageOfficialConcern(item) {
   const submittedBy = item.resident_name
     ? `Submitted by ${escapeHTML(item.resident_name)}`
     : "Submitted by resident";
-  return `<div class="list-item"><div><h4>${escapeHTML(item.title)}</h4><p>${details || "General concern"}</p><p>${escapeHTML(item.description || "")}</p><p class="meta">${submittedBy} · ${formatDate(item.created_at)}</p></div><div class="status-actions"><select class="status-select" aria-label="Update concern status" data-status-id="${item.id}"><option ${item.status === "Pending" ? "selected" : ""}>Pending</option><option ${item.status === "In Progress" ? "selected" : ""}>In Progress</option><option ${item.status === "Resolved" ? "selected" : ""}>Resolved</option></select><button class="btn btn-outline btn-small" data-update-id="${item.id}">Update</button>${renderDeleteButton("concern", item.id)}</div></div>`;
+  return `<div class="list-item"><div><h4>${escapeHTML(item.title)}</h4><p>${details || "General concern"}</p><p>${escapeHTML(item.description || "")}</p><p class="meta">${submittedBy} · ${formatDate(item.created_at)}</p></div><div class="status-actions"><select class="status-select" aria-label="Update concern status" data-status-id="${item.id}"><option ${item.status === "Pending" ? "selected" : ""}>Pending</option><option ${item.status === "In Progress" ? "selected" : ""}>In Progress</option><option ${item.status === "Resolved" ? "selected" : ""}>Resolved</option></select><button class="btn btn-outline btn-small" data-update-id="${item.id}">Update</button><button class="btn btn-outline btn-small" data-archive-type="concern" data-archive-id="${escapeHTML(item.id)}">Archive</button>${renderDeleteButton("concern", item.id)}</div></div>`;
 }
 async function loadFeedback() {
   const box = $("#officialFeedbackList");
@@ -552,21 +593,60 @@ async function loadFeedback() {
     const result = await api("/feedback");
     const items = result.feedback || result.data || result;
     if (!Array.isArray(items)) throw new Error("Unexpected feedback response.");
-    box.innerHTML = items.length
-      ? items
+    const sortedItems = [...items].sort(
+      (a, b) => Number(b.rating) - Number(a.rating),
+    );
+    box.innerHTML = sortedItems.length
+      ? sortedItems
           .map(
             (item) => `
-      <div class="list-item"><div>
+      <div class="list-item feedback-item" data-feedback-rating-item="${escapeHTML(item.rating)}"><div>
         <h4>${escapeHTML(item.resident_name || "Resident")}</h4>
         <p>Rating: ${escapeHTML(item.rating)} / 5 · ${formatDate(item.created_at)}</p>
         <p>${escapeHTML(item.message || "").replace(/\r?\n/g, "<br>")}</p>
       </div></div>`,
           )
           .join("")
-      : '<div class="empty-state">No resident feedback has been submitted yet.</div>';
+      : "";
+    const activeFilter = $("#feedbackRatingFilters .is-active");
+    applyFeedbackRatingFilter(
+      activeFilter ? activeFilter.dataset.feedbackRating : "all",
+    );
   } catch (err) {
     box.innerHTML = `<div class="empty-state">${escapeHTML(err.message)}</div>`;
   }
+}
+
+function applyFeedbackRatingFilter(rating) {
+  const buttons = $$("#feedbackRatingFilters [data-feedback-rating]");
+  buttons.forEach((button) => {
+    const isActive = button.dataset.feedbackRating === rating;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+  });
+
+  const feedbackItems = $$("#officialFeedbackList [data-feedback-rating-item]");
+  let visibleCount = 0;
+  feedbackItems.forEach((item) => {
+    const isVisible =
+      rating === "all" || item.dataset.feedbackRatingItem === rating;
+    item.hidden = !isVisible;
+    if (isVisible) visibleCount += 1;
+  });
+
+  let emptyState = $("#feedbackFilterEmptyState");
+  if (!emptyState) {
+    emptyState = document.createElement("div");
+    emptyState.id = "feedbackFilterEmptyState";
+    emptyState.className = "empty-state";
+    $("#officialFeedbackList").append(emptyState);
+  }
+  const showEmptyState = feedbackItems.length === 0 || visibleCount === 0;
+  emptyState.hidden = !showEmptyState;
+  emptyState.textContent =
+    rating === "all"
+      ? "No resident feedback has been submitted yet."
+      : `No feedback has a ${rating} rating yet.`;
 }
 
 $("#mainNav").addEventListener("click", (e) => {
@@ -762,6 +842,10 @@ $("#sendOtpBtn").addEventListener("click", async () => {
   }
 });
 $("#refreshFeedbackBtn").addEventListener("click", loadFeedback);
+$("#feedbackRatingFilters").addEventListener("click", (e) => {
+  const button = e.target.closest("[data-feedback-rating]");
+  if (button) applyFeedbackRatingFilter(button.dataset.feedbackRating);
+});
 $("#myConcernsBtn").addEventListener("click", async () => {
   if (!currentUser) {
     openAuth("login");
@@ -1021,7 +1105,58 @@ $("#feedbackForm").addEventListener("submit", async (e) => {
     toast(err.message);
   }
 });
+$("#refreshArchiveBtn").addEventListener("click", loadArchivedRecords);
 document.addEventListener("click", async (e) => {
+  const unarchiveButton = e.target.closest("[data-unarchive-id]");
+  if (unarchiveButton) {
+    if (!currentUser || !["official", "admin"].includes(currentUser.role)) {
+      return;
+    }
+    unarchiveButton.disabled = true;
+    try {
+      const result = await api(
+        `/archive/${unarchiveButton.dataset.unarchiveId}/restore`,
+        { method: "POST" },
+      );
+      toast("Record restored.");
+      if (result.entity_type === "concern") {
+        loadDashboard();
+        if ($("#concerns").classList.contains("active-page")) loadMyConcerns();
+      } else if (result.entity_type === "lost_found") {
+        loadLostFound();
+        loadArchivedRecords();
+      }
+    } catch (err) {
+      unarchiveButton.disabled = false;
+      toast(err.message);
+    }
+    return;
+  }
+
+  const archiveButton = e.target.closest("[data-archive-type]");
+  if (archiveButton) {
+    if (!currentUser || !["official", "admin"].includes(currentUser.role)) {
+      return;
+    }
+    archiveButton.disabled = true;
+    try {
+      const { archiveType, archiveId } = archiveButton.dataset;
+      await api(`/archive/${archiveType}/${archiveId}`, { method: "POST" });
+      toast("Record archived.");
+      if (archiveType === "concern") {
+        loadDashboard();
+        if ($("#concerns").classList.contains("active-page")) loadMyConcerns();
+      } else {
+        loadLostFound();
+      }
+      loadArchivedRecords();
+    } catch (err) {
+      archiveButton.disabled = false;
+      toast(err.message);
+    }
+    return;
+  }
+
   const lostFoundUpdate = e.target.closest("[data-lost-found-update]");
   if (lostFoundUpdate) {
     const id = lostFoundUpdate.dataset.lostFoundUpdate;

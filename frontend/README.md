@@ -81,6 +81,9 @@ Deploy both folders using the steps in [the backend Render deployment guide](../
 | Official concern list | GET | `/api/concerns` |
 | Update concern status | PATCH | `/api/concerns/:id/status` |
 | Delete concern (official/admin) | DELETE | `/api/concerns/:id` |
+| Archive concern or Lost & Found record (official/admin) | POST | `/api/archive/:type/:id` |
+| View archived concerns and Lost & Found records (official/admin) | GET | `/api/archive` |
+| Restore an archived concern or Lost & Found record (official/admin) | POST | `/api/archive/:id/restore` |
 | Events | GET | `/api/events` |
 | Create event | POST | `/api/events` |
 | Delete event (official/admin) | DELETE | `/api/events/:id` |
@@ -98,6 +101,7 @@ Deploy both folders using the steps in [the backend Render deployment guide](../
 | Event interest counts (official/admin) | GET | `/api/analytics/events` |
 
 Official concern and feedback routes require an authenticated official or administrator account.
+Archive routes require an authenticated official or administrator account.
 Event registrations are limited to one per account for each event.
 Content deletion requires an authenticated official or administrator account. Lost-and-found deletion only applies to listings marked `Found`.
 
