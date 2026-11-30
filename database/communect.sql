@@ -21,11 +21,15 @@ CREATE TABLE announcements (
     title VARCHAR(200) NOT NULL,
     category VARCHAR(100) NOT NULL,
     content TEXT NOT NULL,
+    event_date DATE NULL,
     published_at DATETIME NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     FOREIGN KEY (author_id) REFERENCES users(id)
 );
+
+-- For existing databases, run this once:
+-- ALTER TABLE announcements ADD COLUMN event_date DATE NULL AFTER content;
 
 -- 3. COMMUNITY CONCERNS
 CREATE TABLE concerns (
@@ -124,10 +128,10 @@ CREATE TABLE lost_found (
 -- ALTER TABLE lost_found
 --     ADD COLUMN category ENUM('Gadgets', 'Pets', 'Money', 'Other') DEFAULT 'Other';
 
--- Archive storage for concern reports and lost-and-found listings.
+-- Archive storage for concerns, lost-and-found listings, announcements, and assistance programs.
 CREATE TABLE archived_records (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    entity_type ENUM('concern', 'lost_found') NOT NULL,
+    entity_type ENUM('concern', 'lost_found', 'announcement', 'assistance') NOT NULL,
     source_id BIGINT NOT NULL,
     record_data JSON NOT NULL,
     archived_by INT NOT NULL,
@@ -137,6 +141,10 @@ CREATE TABLE archived_records (
     KEY idx_archived_records_date (archived_at),
     FOREIGN KEY (archived_by) REFERENCES users(id)
 );
+
+-- Upgrade existing archive tables to support archived announcements and assistance programs.
+ALTER TABLE archived_records
+    MODIFY entity_type ENUM('concern', 'lost_found', 'announcement', 'assistance') NOT NULL;
 
 -- 9. FEEDBACK
 CREATE TABLE feedback (

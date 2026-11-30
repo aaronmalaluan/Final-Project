@@ -54,7 +54,30 @@ exports.getMyConcerns = async (req, res) => {
             [req.session.userId]
         );
 
-        res.json(concerns);
+        const [archivedConcerns] = await db.execute(
+            `SELECT source_id, record_data, archived_at
+             FROM archived_records
+             WHERE entity_type = 'concern'
+               AND CAST(JSON_UNQUOTE(JSON_EXTRACT(record_data, '$.user_id')) AS UNSIGNED) = ?`,
+            [req.session.userId]
+        );
+        const archivedReports = archivedConcerns.map((archived) => {
+            const record = typeof archived.record_data === 'string'
+                ? JSON.parse(archived.record_data)
+                : archived.record_data;
+            return {
+                ...record,
+                id: archived.source_id,
+                is_archived: true,
+                archived_at: archived.archived_at
+            };
+        });
+        const reports = [...concerns, ...archivedReports];
+        reports.sort(
+            (a, b) => new Date(b.created_at) - new Date(a.created_at)
+        );
+
+        res.json(reports);
 
     } catch (error) {
         res.status(500).json({

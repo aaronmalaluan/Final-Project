@@ -13,7 +13,7 @@ router.post('/', auth, role('official', 'admin'),
     controller.createAnnouncement
 );
 
-router.delete('/:id', auth, role('official', 'admin'),
+router.delete('/:id', auth, role('admin'),
     controller.deleteAnnouncement
 );
 

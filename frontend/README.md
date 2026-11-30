@@ -74,26 +74,26 @@ Deploy both folders using the steps in [the backend Render deployment guide](../
 | Current session | GET | `/api/auth/me` |
 | Logout | POST | `/api/auth/logout` |
 | Public announcements | GET | `/api/announcements` |
-| Create announcement | POST | `/api/announcements` |
-| Delete announcement (official/admin) | DELETE | `/api/announcements/:id` |
+| Create announcement with optional event date | POST | `/api/announcements` |
+| Delete announcement (admin only) | DELETE | `/api/announcements/:id` |
 | Create concern | POST | `/api/concerns` |
 | My concerns | GET | `/api/concerns/my-reports` |
 | Official concern list | GET | `/api/concerns` |
 | Update concern status | PATCH | `/api/concerns/:id/status` |
-| Delete concern (official/admin) | DELETE | `/api/concerns/:id` |
-| Archive concern or Lost & Found record (official/admin) | POST | `/api/archive/:type/:id` |
-| View archived concerns and Lost & Found records (official/admin) | GET | `/api/archive` |
-| Restore an archived concern or Lost & Found record (official/admin) | POST | `/api/archive/:id/restore` |
+| Delete concern (admin only) | DELETE | `/api/concerns/:id` |
+| Archive a concern, Lost & Found record, announcement, or assistance program (official/admin) | POST | `/api/archive/:type/:id` |
+| View archived concerns, Lost & Found records, announcements, and assistance programs (official/admin) | GET | `/api/archive` |
+| Restore an archived concern, Lost & Found record, announcement, or assistance program (official/admin) | POST | `/api/archive/:id/restore` |
 | Events | GET | `/api/events` |
 | Create event | POST | `/api/events` |
-| Delete event (official/admin) | DELETE | `/api/events/:id` |
+| Delete event (admin only) | DELETE | `/api/events/:id` |
 | Register for event | POST | `/api/events/:id/register` |
 | Assistance programs | GET | `/api/assistance` |
 | Create assistance program | POST | `/api/assistance` |
-| Delete assistance program (official/admin) | DELETE | `/api/assistance/:id` |
+| Delete assistance program (admin only) | DELETE | `/api/assistance/:id` |
 | Lost and found | GET | `/api/lost-found` |
 | Create lost/found listing | POST | `/api/lost-found` |
-| Delete found listing (official/admin) | DELETE | `/api/lost-found/:id` |
+| Delete found listing (admin only) | DELETE | `/api/lost-found/:id` |
 | Submit feedback | POST | `/api/feedback` |
 | Official feedback list | GET | `/api/feedback` |
 | Dashboard summary | GET | `/api/analytics/overview` |
@@ -102,8 +102,11 @@ Deploy both folders using the steps in [the backend Render deployment guide](../
 
 Official concern and feedback routes require an authenticated official or administrator account.
 Archive routes require an authenticated official or administrator account.
+Archived announcements remain visible to residents and are marked as archived.
+Archived assistance programs remain visible to residents and are marked as archived. Assistance programs are pinned at the top on their deadline date and return to their original order afterward.
+For existing databases, run `ALTER TABLE archived_records MODIFY entity_type ENUM('concern','lost_found','announcement','assistance') NOT NULL;` to enable assistance archives.
 Event registrations are limited to one per account for each event.
-Content deletion requires an authenticated official or administrator account. Lost-and-found deletion only applies to listings marked `Found`.
+Content deletion requires an authenticated administrator account. Lost-and-found deletion only applies to listings marked `Found`.
 
 ## 6. Session and CORS settings
 

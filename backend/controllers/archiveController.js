@@ -2,7 +2,9 @@ const db = require('../config/database');
 
 const archiveTables = {
     concern: 'concerns',
-    lost_found: 'lost_found'
+    lost_found: 'lost_found',
+    announcement: 'announcements',
+    assistance: 'assistance_programs'
 };
 
 exports.getArchivedRecords = async (req, res) => {
@@ -66,6 +68,33 @@ exports.archiveRecord = async (req, res) => {
                 [id]
             );
             record = { ...concerns[0], updates };
+        } else if (type === 'announcement') {
+            const [announcements] = await connection.execute(
+                `SELECT a.*, u.fullname AS author_name
+                 FROM announcements a
+                 LEFT JOIN users u ON a.author_id = u.id
+                 WHERE a.id = ?
+                 FOR UPDATE`,
+                [id]
+            );
+            if (!announcements.length) {
+                await connection.rollback();
+                return res.status(404).json({ message: 'Announcement not found.' });
+            }
+            record = announcements[0];
+        } else if (type === 'assistance') {
+            const [programs] = await connection.execute(
+                `SELECT ap.*, DATE_FORMAT(ap.deadline, '%Y-%m-%d') AS deadline_date
+                 FROM assistance_programs ap
+                 WHERE ap.id = ?
+                 FOR UPDATE`,
+                [id]
+            );
+            if (!programs.length) {
+                await connection.rollback();
+                return res.status(404).json({ message: 'Assistance program not found.' });
+            }
+            record = programs[0];
         } else {
             const [listings] = await connection.execute(
                 `SELECT * FROM lost_found WHERE id = ? FOR UPDATE`,
@@ -91,7 +120,9 @@ exports.archiveRecord = async (req, res) => {
                 [id]
             );
         }
-        await connection.execute(`DELETE FROM ${table} WHERE id = ?`, [id]);
+        if (type !== 'announcement' && type !== 'assistance') {
+            await connection.execute(`DELETE FROM ${table} WHERE id = ?`, [id]);
+        }
 
         await connection.commit();
         res.status(201).json({ message: 'Record archived.', id: archived.insertId });
@@ -191,6 +222,50 @@ exports.restoreRecord = async (req, res) => {
                     record.created_at
                 ]
             );
+        } else if (archived.entity_type === 'announcement') {
+            const [existingAnnouncements] = await connection.execute(
+                'SELECT id FROM announcements WHERE id = ? FOR UPDATE',
+                [archived.source_id]
+            );
+            if (!existingAnnouncements.length) {
+                await connection.execute(
+                    `INSERT INTO announcements
+                     (id, author_id, title, category, content, event_date, published_at, created_at)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+                    [
+                        archived.source_id,
+                        record.author_id,
+                        record.title,
+                        record.category,
+                        record.content,
+                        record.event_date || null,
+                        record.published_at,
+                        record.created_at
+                    ]
+                );
+            }
+        } else if (archived.entity_type === 'assistance') {
+            const [existingPrograms] = await connection.execute(
+                'SELECT id FROM assistance_programs WHERE id = ? FOR UPDATE',
+                [archived.source_id]
+            );
+            if (!existingPrograms.length) {
+                await connection.execute(
+                    `INSERT INTO assistance_programs
+                     (id, author_id, title, category, description, eligibility, deadline, created_at)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+                    [
+                        archived.source_id,
+                        record.author_id,
+                        record.title,
+                        record.category,
+                        record.description,
+                        record.eligibility,
+                        record.deadline_date || record.deadline,
+                        record.created_at
+                    ]
+                );
+            }
         } else {
             throw new Error('Unsupported archived record type.');
         }

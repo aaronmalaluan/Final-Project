@@ -588,6 +588,54 @@ nav {
   transition: 0.2s ease;
 }
 
+.announcement-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.announcement-card .content-card-actions {
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.content-card-with-bottom-actions {
+  display: flex;
+  flex-direction: column;
+}
+
+.content-card-with-bottom-actions .content-card-actions {
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.assistance-card h3 {
+  margin-bottom: 4px;
+}
+
+.assistance-card > p {
+  margin: 6px 0 0;
+}
+
+.content-card.announcement-pinned,
+.content-card.assistance-pinned {
+  border-left: 4px solid #b42318;
+  background: #fff8f7;
+}
+
+.announcement-pin,
+.assistance-pin {
+  display: inline-flex;
+  margin-left: 8px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #b42318;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  vertical-align: middle;
+}
+
 .content-card:hover {
   transform: translateY(-3px);
   box-shadow: var(--shadow);
@@ -606,12 +654,37 @@ nav {
   overflow-wrap: anywhere;
 }
 
+.content-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .content-card .meta {
   font-size: 9px;
   color: var(--primary);
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: 0.9px;
+}
+
+.announcement-event-date {
+  margin: -4px 0 10px;
+  color: var(--primary-dark) !important;
+  font-size: 11px !important;
+  font-weight: 800;
+}
+
+.announcement-archived-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 11px;
+  border: 1px solid rgba(71, 84, 103, 0.18);
+  border-radius: 11px;
+  background: #f2f4f7;
+  color: #475467;
+  font-size: 10px;
+  font-weight: 800;
 }
 
 .content-card .lost-found-status {
@@ -711,6 +784,7 @@ nav {
 }
 
 .page-banner {
+  position: relative;
   width: calc(100% - 32px);
   max-width: 1460px;
   margin: 16px auto 0;
@@ -722,6 +796,25 @@ nav {
   color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 20px 55px rgba(24, 55, 68, 0.14);
+}
+
+.official-dashboard-banner {
+  padding-right: 240px;
+}
+
+.official-archive-launch {
+  position: absolute;
+  top: 50%;
+  right: 7%;
+  transform: translateY(-50%);
+}
+
+.official-archive-launch:hover {
+  transform: translateY(calc(-50% - 2px));
+}
+
+.archive-back-button {
+  margin-top: 20px;
 }
 
 .page-banner h1 {
@@ -960,6 +1053,22 @@ nav {
 .concern-row > div:first-child { min-width: 0; }
 .concern-row > .pill { justify-self: center; min-width: 100px; text-align: center; }
 .concern-delete-slot { display: flex; justify-content: flex-end; }
+
+.archived-concern-row {
+  border-left: 4px solid #98a2b3;
+}
+
+.concern-archived-badge {
+  display: inline-flex;
+  margin-left: 8px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #f2f4f7;
+  color: #475467;
+  font-size: 9px;
+  font-weight: 800;
+  vertical-align: middle;
+}
 
 .list-item h4 {
   margin: 0 0 5px;
@@ -1533,6 +1642,13 @@ footer small {
     margin-top: 12px;
     padding: 44px 7%;
   }
+  .official-dashboard-banner { padding-right: 7%; }
+  .official-archive-launch {
+    position: static;
+    transform: none;
+    margin-top: 18px;
+  }
+  .official-archive-launch:hover { transform: translateY(-2px); }
   .page-banner h1 { font-size: 34px; }
   .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .card-arrow { display: none; }

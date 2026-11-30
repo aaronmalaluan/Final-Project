@@ -3,7 +3,17 @@ const db = require('../config/database');
 exports.getPrograms = async (req, res) => {
     try {
         const [programs] = await db.execute(
-            'SELECT * FROM assistance_programs ORDER BY created_at DESC'
+            `SELECT ap.id, ap.author_id, ap.title, ap.category, ap.description,
+                    ap.eligibility, DATE_FORMAT(ap.deadline, '%Y-%m-%d') AS deadline,
+                    ap.created_at,
+                    EXISTS (
+                        SELECT 1
+                        FROM archived_records ar
+                        WHERE ar.entity_type = 'assistance'
+                          AND ar.source_id = ap.id
+                    ) AS is_archived
+             FROM assistance_programs ap
+             ORDER BY ap.created_at DESC`
         );
         res.json(programs);
     } catch (error) {
@@ -64,18 +74,35 @@ exports.deleteProgram = async (req, res) => {
         return res.status(400).json({ message: 'Invalid assistance program ID.' });
     }
 
+    let connection;
     try {
-        const [result] = await db.execute(
+        connection = await db.getConnection();
+        await connection.beginTransaction();
+        const [archivedResult] = await connection.execute(
+            `DELETE FROM archived_records
+             WHERE entity_type = 'assistance' AND source_id = ?`,
+            [id]
+        );
+        const [result] = await connection.execute(
             'DELETE FROM assistance_programs WHERE id = ?',
             [id]
         );
-        if (!result.affectedRows) {
+        if (!result.affectedRows && !archivedResult.affectedRows) {
+            await connection.rollback();
             return res.status(404).json({ message: 'Assistance program not found.' });
         }
 
+        await connection.commit();
         res.json({ message: 'Assistance program deleted.' });
     } catch (error) {
+        if (connection) {
+            await connection.rollback();
+        }
         console.error('Delete assistance program error:', error);
         res.status(500).json({ message: 'Unable to delete the assistance program.' });
+    } finally {
+        if (connection) {
+            connection.release();
+        }
     }
 };

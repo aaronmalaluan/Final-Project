@@ -33,7 +33,7 @@ router.patch('/:id/status',
 );
 
 router.delete('/:id',
-    role('official', 'admin'),
+    role('admin'),
     controller.deleteConcern
 );
 

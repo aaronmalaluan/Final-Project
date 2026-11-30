@@ -9,7 +9,7 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/style.css?v=20261130-assistance-spacing" />
   </head>
   <body>
     <header class="topbar">
@@ -216,6 +216,13 @@
                   <option>Disaster Advisory</option>
                   <option>Community Event</option>
                 </select></label
+              ><label
+                >Event date (optional)<input
+                  type="date"
+                  name="event_date"
+                  min="1000-01-01"
+                  max="9999-12-31"
+              /></label
               ><label class="full"
                 >Details<textarea
                   name="content"
@@ -558,10 +565,17 @@
       </section>
 
       <section id="officials" class="page">
-        <div class="page-banner">
+        <div class="page-banner official-dashboard-banner">
           <span class="eyebrow">AUTHORIZED ACCESS</span>
           <h1>Officials dashboard</h1>
           <p>Monitor concerns, community activity, and service performance.</p>
+          <button
+            class="btn btn-light official-only hidden official-archive-launch"
+            type="button"
+            data-go="archive"
+          >
+            View archive
+          </button>
         </div>
         <div class="section-wrap" id="officialDashboard">
           <div class="dashboard-lock">
@@ -638,20 +652,6 @@
             <div class="form-card dashboard-table-wrap">
               <div class="section-heading">
                 <div>
-                  <h3>Archive</h3>
-                  <p class="muted">Archived concern reports and Lost &amp; Found listings.</p>
-                </div>
-                <button class="btn btn-outline btn-small" id="refreshArchiveBtn" type="button">
-                  Refresh
-                </button>
-              </div>
-              <div id="archiveList" class="stack-list">
-                <div class="empty-state">Loading archived records...</div>
-              </div>
-            </div>
-            <div class="form-card dashboard-table-wrap">
-              <div class="section-heading">
-                <div>
                   <h3>Resident feedback</h3>
                   <p class="muted">Feedback and suggestions submitted by residents.</p>
                 </div>
@@ -669,6 +669,50 @@
               </div>
               <div id="officialFeedbackList" class="stack-list">
                 <div class="empty-state">Loading feedback...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="archive" class="page">
+        <div class="page-banner">
+          <span class="eyebrow">AUTHORIZED ACCESS</span>
+          <h1>Archived</h1>
+          <p>Archived concern reports, Lost &amp; Found listings, announcements, and assistance programs.</p>
+          <button class="btn btn-light archive-back-button" type="button" data-go="officials">
+            ← Officials dashboard
+          </button>
+        </div>
+        <div class="section-wrap" id="archivePage">
+          <div class="dashboard-lock" id="archiveLock">
+            <h2>Officials access only</h2>
+            <p>Please log in using an authorized official or administrator account.</p>
+            <button class="btn btn-primary" id="archiveLoginBtn" type="button">Log in</button>
+          </div>
+          <div id="archiveContent" class="hidden">
+            <div class="form-card dashboard-table-wrap">
+              <div class="section-heading">
+                <div>
+                  <h3>Archived records</h3>
+                  <p class="muted">Restore a record to return it to its original list.</p>
+                </div>
+                <button class="btn btn-outline btn-small" id="refreshArchiveBtn" type="button">
+                  Refresh
+                </button>
+              </div>
+              <div class="list-search">
+                <label for="archiveSearch">Search archived records</label>
+                <input
+                  id="archiveSearch"
+                  type="search"
+                  data-search-target="#archiveList"
+                  data-search-items=".archived-record"
+                  placeholder="Search titles, categories, locations, or details"
+                />
+              </div>
+              <div id="archiveList" class="stack-list">
+                <div class="empty-state">Open the archive to load records.</div>
               </div>
             </div>
           </div>
@@ -868,6 +912,6 @@
       </div>
     </div>
     <div id="toast" class="toast" role="status"></div>
-    <script src="js/app.js?v=20261127-six-box-reset"></script>
+    <script src="js/app.js?v=20261130-assistance-spacing"></script>
   </body>
 </html>

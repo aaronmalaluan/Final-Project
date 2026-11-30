@@ -67,9 +67,13 @@ const DELETE_LABELS = {
   foundListing: "found listing",
 };
 function renderDeleteButton(type, id) {
+  if (!currentUser || currentUser.role !== "admin") return "";
+  return `<button class="btn btn-outline btn-small btn-delete" data-delete-type="${type}" data-delete-id="${escapeHTML(id)}">Delete</button>`;
+}
+function renderArchiveButton(type, id) {
   if (!currentUser || !["official", "admin"].includes(currentUser.role))
     return "";
-  return `<button class="btn btn-outline btn-small btn-delete" data-delete-type="${type}" data-delete-id="${escapeHTML(id)}">Delete</button>`;
+  return `<button class="btn btn-outline btn-small" data-archive-type="${type}" data-archive-id="${escapeHTML(id)}">Archive</button>`;
 }
 function filterSearchResults(input) {
   const box = $(input.dataset.searchTarget);
@@ -159,15 +163,24 @@ function showPage(page) {
   $("#menuToggle").setAttribute("aria-expanded", "false");
   document.body.classList.remove("menu-open");
   window.scrollTo({ top: 0, behavior: "smooth" });
+  if (page === "announcements") setAnnouncementDateMinimum();
   if (page === "announcements" || page === "home") loadAnnouncements();
   if (page === "concerns") loadMyConcerns();
   if (page === "events") loadEvents();
   if (page === "assistance") loadAssistance();
   if (page === "lostfound") loadLostFound();
   if (page === "officials") loadDashboard();
+  if (page === "archive") loadArchivedRecords();
 }
 function goTo(page) {
   showPage(page);
+}
+function setAnnouncementDateMinimum() {
+  const dateInput = $("#announcementForm [name='event_date']");
+  const today = new Date();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+  dateInput.min = `${today.getFullYear()}-${month}-${day}`;
 }
 function formObject(form) {
   return Object.fromEntries(new FormData(form).entries());
@@ -197,6 +210,8 @@ function updateAuthUI() {
     isOfficial,
   );
   $("#dashboardContent").classList.toggle("hidden", !isOfficial);
+  $("#archiveLock").classList.toggle("hidden", isOfficial);
+  $("#archiveContent").classList.toggle("hidden", !isOfficial);
   if ($("#events").classList.contains("active-page")) loadEvents();
 }
 
@@ -311,14 +326,23 @@ async function loadAnnouncements() {
   try {
     const result = await api("/announcements");
     const items = result.announcements || result.data || result || [];
+    const orderedItems = Array.isArray(items)
+      ? [...items].sort(
+          (a, b) =>
+            Number(isAnnouncementPinnedToday(b)) -
+            Number(isAnnouncementPinnedToday(a)),
+        )
+      : [];
     const html =
-      Array.isArray(items) && items.length
-        ? items
-            .map(
-              (item) => `
-      <article class="content-card"><div class="meta">${escapeHTML(item.category || "Barangay update")} · ${formatDate(item.created_at)}</div>
-      <h3>${escapeHTML(item.title)}</h3><p>${escapeHTML(item.content || item.description || "")}</p>${renderDeleteButton("announcement", item.id)}</article>`,
-            )
+      orderedItems.length
+        ? orderedItems
+            .map((item) => {
+              const isPinned = isAnnouncementPinnedToday(item);
+              const isArchived = Number(item.is_archived) === 1;
+              return `
+      <article class="content-card content-card-with-bottom-actions${isPinned ? " announcement-pinned" : ""}"><div class="meta">${escapeHTML(item.category || "Barangay update")} · ${formatDate(item.published_at || item.created_at)}${isPinned ? '<span class="announcement-pin">Pinned today</span>' : ""}</div>
+              <h3>${escapeHTML(item.title)}</h3>${item.event_date ? `<p class="announcement-event-date">Event date: ${formatDateOnly(item.event_date)}</p>` : ""}<p>${escapeHTML(item.content || item.description || "")}</p><div class="content-card-actions">${isArchived ? '<span class="announcement-archived-badge">Archived</span>' : renderArchiveButton("announcement", item.id)}${renderDeleteButton("announcement", item.id)}</div></article>`;
+            })
             .join("")
         : '<div class="empty-state">No announcements have been posted yet.</div>';
     targets.forEach((el) => (el.innerHTML = html));
@@ -330,6 +354,28 @@ async function loadAnnouncements() {
     );
   }
 }
+
+function isAnnouncementPinnedToday(item) {
+  const publishedAt = item.published_at || item.created_at;
+  if (!publishedAt) return false;
+
+  const publishedDate = new Date(publishedAt);
+  const today = new Date();
+  return (
+    !Number.isNaN(publishedDate.getTime()) &&
+    publishedDate.getFullYear() === today.getFullYear() &&
+    publishedDate.getMonth() === today.getMonth() &&
+    publishedDate.getDate() === today.getDate()
+  );
+}
+
+function isAssistancePinnedToday(item) {
+  const deadline = String(item.deadline || "").slice(0, 10);
+  const today = new Date();
+  const todayDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  return deadline === todayDate;
+}
+
 async function loadMyConcerns() {
   const box = $("#myConcernList");
   if (!currentUser) {
@@ -352,9 +398,9 @@ async function loadMyConcerns() {
         ? items
             .map(
               (item) => `
-      <div class="list-item concern-row">
+        <div class="list-item concern-row${item.is_archived ? " archived-concern-row" : ""}">
         <div>
-          <h4>${escapeHTML(item.title)}</h4>
+            <h4>${escapeHTML(item.title)}${item.is_archived ? '<span class="concern-archived-badge">Archived</span>' : ""}</h4>
           <p>${escapeHTML(item.category || "General")} · ${escapeHTML(item.location || "")}</p>
           ${item.resident_name ? `<p>Submitted by ${escapeHTML(item.resident_name)}</p>` : ""}
           <p>${escapeHTML(item.description || "")}</p>
@@ -384,11 +430,17 @@ async function loadEvents() {
 }
 async function loadAssistance() {
   renderListFromApi("/assistance", "#assistanceList", (items) =>
-    items
-      .map(
-        (item) =>
-          `<article class="content-card"><div class="meta">${escapeHTML(item.category || "Community program")}</div><h3>${escapeHTML(item.title)}</h3><p>${escapeHTML(item.description || "")}</p><p><strong>Eligibility:</strong> ${escapeHTML(item.eligibility || "See program details")}</p><p><strong>Deadline:</strong> ${formatDate(item.deadline)}</p>${renderDeleteButton("assistance", item.id)}</article>`,
+    [...items]
+      .sort(
+        (a, b) =>
+          Number(isAssistancePinnedToday(b)) -
+          Number(isAssistancePinnedToday(a)),
       )
+      .map((item) => {
+        const isPinned = isAssistancePinnedToday(item);
+        const isArchived = Number(item.is_archived) === 1;
+        return `<article class="content-card content-card-with-bottom-actions assistance-card${isPinned ? " assistance-pinned" : ""}"><div class="meta">${escapeHTML(item.category || "Community program")}${isPinned ? '<span class="assistance-pin">Pinned today</span>' : ""}</div><h3>${escapeHTML(item.title)}</h3><p>${escapeHTML(item.description || "")}</p><p><strong>Eligibility:</strong> ${escapeHTML(item.eligibility || "See program details")}</p><p><strong>Deadline:</strong> ${formatDateOnly(item.deadline)}</p><div class="content-card-actions">${isArchived ? '<span class="announcement-archived-badge">Archived</span>' : renderArchiveButton("assistance", item.id)}${renderDeleteButton("assistance", item.id)}</div></article>`;
+      })
       .join(""),
   );
 }
@@ -450,6 +502,25 @@ function formatDate(value) {
   if (!value) return "Recently posted";
   const d = new Date(value);
   return Number.isNaN(d.getTime()) ? escapeHTML(value) : d.toLocaleDateString();
+}
+
+function formatDateOnly(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/.exec(String(value || ""));
+  if (!match) return formatDate(value);
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(year, month - 1, day);
+  if (
+    Number.isNaN(date.getTime()) ||
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  ) {
+    return escapeHTML(value);
+  }
+  return date.toLocaleDateString();
 }
 
 async function loadDashboard() {
@@ -523,7 +594,6 @@ async function loadDashboard() {
     $("#manageConcernList").innerHTML = error;
   }
   await loadFeedback();
-  await loadArchivedRecords();
 }
 async function loadArchivedRecords() {
   const box = $("#archiveList");
@@ -538,6 +608,7 @@ async function loadArchivedRecords() {
       Array.isArray(records) && records.length
         ? records.map(renderArchivedRecord).join("")
         : '<div class="empty-state">No records have been archived.</div>';
+    applySearchToTarget("#archiveList");
   } catch (err) {
     box.innerHTML = `<div class="empty-state">${escapeHTML(err.message)}</div>`;
   }
@@ -545,25 +616,53 @@ async function loadArchivedRecords() {
 function renderArchivedRecord(archive) {
   const record = archive.record_data || {};
   const isConcern = archive.entity_type === "concern";
-  const title = isConcern
-    ? record.title || "Concern report"
-    : record.item_name || "Lost and found listing";
-  const details = isConcern
+  const isAnnouncement = archive.entity_type === "announcement";
+  const isAssistance = archive.entity_type === "assistance";
+  const title = isAnnouncement
+    ? record.title || "Announcement"
+    : isAssistance
+      ? record.title || "Assistance program"
+      : isConcern
+      ? record.title || "Concern report"
+      : record.item_name || "Lost and found listing";
+  const label = isAnnouncement
+    ? "Announcement"
+    : isAssistance
+      ? "Assistance program"
+      : isConcern
+      ? "Concern report"
+      : "Lost &amp; Found";
+  const details = isAnnouncement
     ? [
+        record.category,
+        record.author_name && `Published by ${record.author_name}`,
+        record.published_at && `Published ${formatDate(record.published_at)}`,
+        record.event_date && `Event date ${formatDateOnly(record.event_date)}`,
+      ]
+    : isAssistance
+      ? [
+          record.category,
+          record.eligibility && `Eligibility: ${record.eligibility}`,
+          (record.deadline_date || record.deadline) &&
+            `Deadline ${formatDateOnly(record.deadline_date || record.deadline)}`,
+        ]
+      : isConcern
+      ? [
         record.category,
         record.location,
         record.status,
         record.resident_name && `Submitted by ${record.resident_name}`,
       ]
-    : [
+      : [
         record.category,
         record.location,
         record.item_status,
       ];
-  const description = record.description
-    ? `<p>${escapeHTML(record.description)}</p>`
+  const description = isAnnouncement ? record.content : record.description;
+  const descriptionHtml = description
+    ? `<p>${escapeHTML(description)}</p>`
     : "";
-  return `<div class="list-item archived-record"><div><span class="eyebrow">${isConcern ? "Concern report" : "Lost &amp; Found"}</span><h4>${escapeHTML(title)}</h4><p>${details.filter(Boolean).map(escapeHTML).join(" · ")}</p>${description}<p class="meta">Archived ${formatDate(archive.archived_at)}</p></div><div class="status-actions"><button class="btn btn-outline btn-small" data-unarchive-id="${escapeHTML(archive.id)}">Unarchive</button></div></div>`;
+  return `<div class="list-item archived-record"><div><span class="eyebrow">${label}</span><h4>${escapeHTML(title)}</h4><p>${details.filter(Boolean).map(escapeHTML).join(" · ")}</p>${descriptionHtml}<p class="meta">Archived ${formatDate(archive.archived_at)}</p></div><div class="status-actions"><button class="btn btn-outline btn-small" data-unarchive-id="${escapeHTML(archive.id)}">Unarchive</button></div></div>`;
 }
 function renderRecentOfficialConcern(item) {
   const details = [item.category, item.location]
@@ -1001,6 +1100,14 @@ $("#concernForm").addEventListener("submit", async (e) => {
 });
 $("#announcementForm").addEventListener("submit", async (e) => {
   e.preventDefault();
+  setAnnouncementDateMinimum();
+  const eventDateInput = $("#announcementForm [name='event_date']");
+  eventDateInput.setCustomValidity("");
+  if (eventDateInput.value && eventDateInput.value < eventDateInput.min) {
+    eventDateInput.setCustomValidity("Event date cannot be before today.");
+    eventDateInput.reportValidity();
+    return;
+  }
   try {
     await api("/announcements", {
       method: "POST",
@@ -1106,6 +1213,7 @@ $("#feedbackForm").addEventListener("submit", async (e) => {
   }
 });
 $("#refreshArchiveBtn").addEventListener("click", loadArchivedRecords);
+$("#archiveLoginBtn").addEventListener("click", () => openAuth("login"));
 document.addEventListener("click", async (e) => {
   const unarchiveButton = e.target.closest("[data-unarchive-id]");
   if (unarchiveButton) {
@@ -1119,12 +1227,16 @@ document.addEventListener("click", async (e) => {
         { method: "POST" },
       );
       toast("Record restored.");
+      loadArchivedRecords();
       if (result.entity_type === "concern") {
         loadDashboard();
         if ($("#concerns").classList.contains("active-page")) loadMyConcerns();
       } else if (result.entity_type === "lost_found") {
         loadLostFound();
-        loadArchivedRecords();
+      } else if (result.entity_type === "announcement") {
+        loadAnnouncements();
+      } else if (result.entity_type === "assistance") {
+        loadAssistance();
       }
     } catch (err) {
       unarchiveButton.disabled = false;
@@ -1146,10 +1258,13 @@ document.addEventListener("click", async (e) => {
       if (archiveType === "concern") {
         loadDashboard();
         if ($("#concerns").classList.contains("active-page")) loadMyConcerns();
-      } else {
+      } else if (archiveType === "lost_found") {
         loadLostFound();
+      } else if (archiveType === "announcement") {
+        loadAnnouncements();
+      } else if (archiveType === "assistance") {
+        loadAssistance();
       }
-      loadArchivedRecords();
     } catch (err) {
       archiveButton.disabled = false;
       toast(err.message);
@@ -1179,7 +1294,8 @@ document.addEventListener("click", async (e) => {
   const deleteButton = e.target.closest("[data-delete-type]");
   if (deleteButton) {
     const type = deleteButton.dataset.deleteType;
-    if (!DELETE_ENDPOINTS[type]) return;
+    if (!DELETE_ENDPOINTS[type] || !currentUser || currentUser.role !== "admin")
+      return;
     openDeleteConfirmation(type, deleteButton.dataset.deleteId, deleteButton);
     return;
   }
