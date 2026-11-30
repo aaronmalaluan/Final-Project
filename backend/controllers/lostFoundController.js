@@ -3,7 +3,7 @@ const db = require('../config/database');
 exports.getListings = async (req, res) => {
     try {
         const [listings] = await db.execute(
-            `SELECT id, item_name, description, location, item_status, created_at
+            `SELECT id, item_name, category, description, location, item_status, created_at
              FROM lost_found
              ORDER BY created_at DESC`
         );
@@ -15,9 +15,12 @@ exports.getListings = async (req, res) => {
 };
 
 exports.createListing = async (req, res) => {
-    const { item_name, description, location, item_status } = req.body;
-    if (!item_name || !location || !description) {
-        return res.status(400).json({ message: 'Item name, location, and description are required.' });
+    const { item_name, category, description, location, item_status } = req.body;
+    if (!item_name || !category || !location || !description) {
+        return res.status(400).json({ message: 'Item name, category, location, and description are required.' });
+    }
+    if (!['Gadgets', 'Pets', 'Money', 'Other'].includes(category)) {
+        return res.status(400).json({ message: 'Category must be Gadgets, Pets, Money, or Other.' });
     }
     if (!['Lost', 'Found'].includes(item_status)) {
         return res.status(400).json({ message: 'Listing type must be Lost or Found.' });
@@ -25,9 +28,9 @@ exports.createListing = async (req, res) => {
 
     try {
         const [result] = await db.execute(
-            `INSERT INTO lost_found (user_id, item_name, description, location, item_status)
-             VALUES (?, ?, ?, ?, ?)`,
-            [req.session.userId, item_name.trim(), description, location.trim(), item_status]
+            `INSERT INTO lost_found (user_id, item_name, category, description, location, item_status)
+             VALUES (?, ?, ?, ?, ?, ?)`,
+            [req.session.userId, item_name.trim(), category, description, location.trim(), item_status]
         );
         res.status(201).json({ message: 'Listing submitted.', id: result.insertId });
     } catch (error) {

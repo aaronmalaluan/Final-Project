@@ -413,7 +413,10 @@ async function loadLostFound() {
                 <option ${status === "Returned" ? "selected" : ""}>Returned</option>
               </select><button class="btn btn-outline btn-small" data-lost-found-update="${escapeHTML(item.id)}">Update</button>${deleteButton}</div>`
             : "";
-          return `<article class="content-card"><div class="meta lost-found-status ${statusClassName}">${escapeHTML(status)}</div><h3>${escapeHTML(item.item_name || item.title)}</h3><p>${escapeHTML(item.description || "")}</p><p><strong>Location:</strong> ${escapeHTML(item.location || "Not specified")}</p>${statusControl || deleteButton}</article>`;
+          const category = item.category
+            ? `<p><strong>Category:</strong> ${escapeHTML(item.category)}</p>`
+            : "";
+          return `<article class="content-card"><div class="meta lost-found-status ${statusClassName}">${escapeHTML(status)}</div><h3>${escapeHTML(item.item_name || item.title)}</h3>${category}<p>${escapeHTML(item.description || "")}</p><p><strong>Location:</strong> ${escapeHTML(item.location || "Not specified")}</p>${statusControl || deleteButton}</article>`;
         },
       )
       .join(""),
@@ -503,13 +506,16 @@ async function loadDashboard() {
   try {
     const result = await api("/concerns");
     const items = result.concerns || result.data || result || [];
-    const html = Array.isArray(items)
-      ? items.map(renderOfficialConcern).join("")
+    const recentHtml = Array.isArray(items)
+      ? items.map(renderRecentOfficialConcern).join("")
+      : "";
+    const manageHtml = Array.isArray(items)
+      ? items.map(renderManageOfficialConcern).join("")
       : "";
     $("#officialConcernList").innerHTML =
-      html || '<div class="empty-state">No concerns found.</div>';
+      recentHtml || '<div class="empty-state">No concerns found.</div>';
     $("#manageConcernList").innerHTML =
-      html || '<div class="empty-state">No concerns found.</div>';
+      manageHtml || '<div class="empty-state">No concerns found.</div>';
     applySearchToTarget("#manageConcernList");
   } catch (err) {
     const error = `<div class="empty-state">${escapeHTML(err.message)}</div>`;
@@ -518,7 +524,18 @@ async function loadDashboard() {
   }
   await loadFeedback();
 }
-function renderOfficialConcern(item) {
+function renderRecentOfficialConcern(item) {
+  const details = [item.category, item.location]
+    .filter(Boolean)
+    .map(escapeHTML)
+    .join(" · ");
+  const submittedBy = item.resident_name
+    ? `Submitted by ${escapeHTML(item.resident_name)}`
+    : "Submitted by resident";
+  const status = item.status || "Pending";
+  return `<div class="list-item"><div><h4>${escapeHTML(item.title)}</h4><p>${details || "General concern"}</p><p>${escapeHTML(item.description || "")}</p><p class="meta">${submittedBy} · ${formatDate(item.created_at)}</p></div><span class="pill ${statusClass(status)}">${escapeHTML(status)}</span></div>`;
+}
+function renderManageOfficialConcern(item) {
   const details = [item.category, item.location]
     .filter(Boolean)
     .map(escapeHTML)

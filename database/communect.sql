@@ -109,6 +109,7 @@ CREATE TABLE lost_found (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     item_name VARCHAR(150) NOT NULL,
+    category ENUM('Gadgets', 'Pets', 'Money', 'Other') DEFAULT 'Other',
     description TEXT,
     location VARCHAR(255),
     item_status ENUM('Lost', 'Found', 'Returned')
@@ -118,6 +119,10 @@ CREATE TABLE lost_found (
 
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
+
+-- Run this for an existing database that was created before categories were added:
+-- ALTER TABLE lost_found
+--     ADD COLUMN category ENUM('Gadgets', 'Pets', 'Money', 'Other') DEFAULT 'Other';
 
 -- 9. FEEDBACK
 CREATE TABLE feedback (

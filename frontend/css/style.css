@@ -962,9 +962,9 @@ nav {
   white-space: nowrap;
 }
 
-.pill.pending { background: #f5ebdf; color: #75502f; }
-.pill.in-progress { background: #dfece7; color: var(--primary-dark); }
-.pill.resolved { background: #e7f0e9; color: var(--primary-dark); }
+.pill.pending { background: #fff3bf; color: #8a6100; }
+.pill.in-progress { background: #d9f2df; color: #247a3a; }
+.pill.resolved { background: #dbeafe; color: #1d4ed8; }
 
 .empty-state {
   border: 1px dashed rgba(119, 139, 160, 0.28);

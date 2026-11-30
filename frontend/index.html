@@ -460,6 +460,14 @@
                   <option value="Lost">I lost an item</option>
                   <option value="Found">I found an item</option>
                 </select></label
+              ><label
+                >Category<select name="category" required>
+                  <option value="">Select a category</option>
+                  <option value="Gadgets">Gadgets</option>
+                  <option value="Pets">Pets</option>
+                  <option value="Money">Money</option>
+                  <option value="Other">Other</option>
+                </select></label
               ><label>Item name<input name="item_name" required /></label
               ><label
                 >Last seen / found location<input
@@ -500,7 +508,7 @@
               type="search"
               data-search-target="#lostFoundList"
               data-search-items=".content-card"
-              placeholder="Search item names, locations, or descriptions"
+              placeholder="Search items, categories, locations, or descriptions"
             />
           </div>
           <div id="lostFoundList" class="content-grid">
