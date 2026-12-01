@@ -11,6 +11,60 @@ let logoutTrigger = null;
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
+const AIRPLANE_ORBIT_RADIUS = 320;
+const AIRPLANE_ORBIT_CENTER = 340;
+const AIRPLANE_ORBIT_START_ANGLE_DEGREES = -52.5;
+const AIRPLANE_DURATION_SECONDS = 4;
+const AIRPLANE_PAUSE_SECONDS = 0.7;
+
+function configureAirplaneOrbit() {
+  const path = $("#informationPath");
+  const motion = $(".information-flight animateMotion");
+  if (!path || !motion) return;
+
+  const svg = $(".information-flight");
+  const angle = window.matchMedia("(max-width: 540px)").matches
+    ? (() => {
+        const chip = $(".chip-top");
+        const matrix = svg.getScreenCTM();
+        const bounds = chip.getBoundingClientRect();
+        const center = new DOMPoint(
+          AIRPLANE_ORBIT_CENTER,
+          AIRPLANE_ORBIT_CENTER,
+        ).matrixTransform(matrix);
+        const screenRadius =
+          AIRPLANE_ORBIT_RADIUS * Math.hypot(matrix.a, matrix.b);
+        const verticalOffset =
+          bounds.top + bounds.height / 2 - center.y;
+        const sine = Math.max(-1, Math.min(1, verticalOffset / screenRadius));
+        return Math.asin(sine);
+      })()
+    : (AIRPLANE_ORBIT_START_ANGLE_DEGREES * Math.PI) / 180;
+  const startX =
+    AIRPLANE_ORBIT_CENTER + AIRPLANE_ORBIT_RADIUS * Math.cos(angle);
+  const startY =
+    AIRPLANE_ORBIT_CENTER + AIRPLANE_ORBIT_RADIUS * Math.sin(angle);
+  const oppositeX = AIRPLANE_ORBIT_CENTER * 2 - startX;
+  const oppositeY = AIRPLANE_ORBIT_CENTER * 2 - startY;
+  const format = (coordinate) => Number(coordinate.toFixed(3));
+  const start = `${format(startX)} ${format(startY)}`;
+  const opposite = `${format(oppositeX)} ${format(oppositeY)}`;
+
+  path.setAttribute(
+    "d",
+    `M ${start} A ${AIRPLANE_ORBIT_RADIUS} ${AIRPLANE_ORBIT_RADIUS} 0 0 1 ${opposite} A ${AIRPLANE_ORBIT_RADIUS} ${AIRPLANE_ORBIT_RADIUS} 0 0 1 ${start}`,
+  );
+  motion.setAttribute("dur", `${AIRPLANE_DURATION_SECONDS}s`);
+  const pauseFraction = AIRPLANE_PAUSE_SECONDS / AIRPLANE_DURATION_SECONDS;
+  motion.setAttribute(
+    "keyTimes",
+    `0;${pauseFraction};0.5;${0.5 + pauseFraction};1`,
+  );
+}
+
+configureAirplaneOrbit();
+window.addEventListener("resize", configureAirplaneOrbit);
+
 function toast(message) {
   const box = $("#toast");
   box.textContent = message;

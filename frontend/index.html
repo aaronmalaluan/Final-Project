@@ -9,13 +9,13 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/style.css?v=20261130-assistance-spacing" />
+    <link rel="stylesheet" href="css/style.css?v=20261201-responsive-orbit" />
   </head>
   <body>
     <header class="topbar">
       <a class="brand" href="#" data-page="home"
         ><img class="brand-mark brand-mark-image" src="logo/community-logo.svg" alt="" />
-        ><span
+        <span
           >Commu<span class="brand-accent">Nect</span
           ><small>BARANGAY COMMUNITY PORTAL</small></span
         ></a
@@ -65,12 +65,14 @@
         <div class="hero">
           <div class="hero-copy">
             <span class="eyebrow"
-              ><span class="eyebrow-dot"></span> YOUR COMMUNITY, CONNECTED</span
+              ><span class="eyebrow-dot"></span> YOUR COMMUNITY, ALWAYS CONNECTED</span
             >
             <h1>CommuNect<br /><span>Barangay Portal.</span></h1>
             <p>
-              Stay informed, raise concerns, join activities, and connect with
-              your barangay through one community portal.
+              Stay informed and never miss what's happening in our barangay!
+              Visit the portal regularly to check the latest announcements,
+              important notices, upcoming activities, and community updates.
+              Stay aware, stay involved, and be part of a connected barangay.
             </p>
             <div class="hero-actions">
               <button class="btn btn-primary" data-go="concerns">
@@ -85,19 +87,57 @@
             </div>
           </div>
           <div class="hero-art">
+            <svg
+              class="information-flight"
+              viewBox="0 0 680 680"
+              preserveAspectRatio="xMidYMid meet"
+              aria-hidden="true"
+            >
+              <defs>
+                <path
+                  id="informationPath"
+                  d="M 534.804 86.127 A 320 320 0 0 1 145.196 593.873 A 320 320 0 0 1 534.804 86.127"
+                />
+              </defs>
+              <g class="flying-plane">
+                <path
+                  d="M -47.4,-5.7 L 57,0 L -47.4,36.1 L -28.5,1.9 Z"
+                  fill="#D9FFF2"
+                  stroke="#387F70"
+                  stroke-width="2.5"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M -28.5,1.9 L 57,0"
+                  fill="none"
+                  stroke="#387F70"
+                  stroke-width="2.5"
+                />
+                <animateMotion
+                  dur="3.5s"
+                  repeatCount="indefinite"
+                  rotate="auto"
+                  calcMode="linear"
+                  keyTimes="0;0.128571;0.5;0.628571;1"
+                  keyPoints="0;0;0.5;0.5;1"
+                >
+                  <mpath href="#informationPath" />
+                </animateMotion>
+              </g>
+            </svg>
             <div class="art-orbit orbit-one"></div>
             <div class="art-orbit orbit-two"></div>
             <div class="community-card">
               <div>
-                <strong>Stronger together.</strong
-                ><span>Building a connected community</span>
+                <strong>Building a better barangay.</strong
+                ><span>Informed, united, and empowered residents.</span>
               </div>
             </div>
             <div class="floating-chip chip-top">
-              Community updates
+              Keep Everyone Informed
             </div>
             <div class="floating-chip chip-bottom">
-              Resident participation
+              Stronger Community
             </div>
           </div>
         </div>
@@ -117,12 +157,12 @@
               ><span class="card-arrow">↗</span>
             </button>
             <button class="quick-card" data-go="concerns">
-              <strong>Community concerns</strong
+              <strong>Community Concerns</strong
               ><small>Submit and track reports</small
               ><span class="card-arrow">↗</span>
             </button>
             <button class="quick-card" data-go="events">
-              <strong>Events &amp; activities</strong
+              <strong>Events &amp; Activities</strong
               ><small>Join community programs</small
               ><span class="card-arrow">↗</span>
             </button>
@@ -132,7 +172,7 @@
               ><span class="card-arrow">↗</span>
             </button>
             <button class="quick-card" data-go="lostfound">
-              <strong>Lost &amp; found</strong
+              <strong>Lost &amp; Found</strong
               ><small>Help return belongings</small
               ><span class="card-arrow">↗</span>
             </button>
@@ -496,11 +536,12 @@
             </form>
           </div>
           <div class="side-panel">
-            <h3>Arrange a safe return</h3>
+            <h3>Help Lost Items Find Their Way Home</h3>
             <p>
-              For everyone's safety, coordinate item returns through authorized
-              barangay personnel. Do not publish home addresses or sensitive
-              personal details.
+              A lost item could mean a lot to someone. Help us reunite belongings
+              with their rightful owners by reporting found items and coordinating
+              safe returns through authorized barangay personnel. Let us protect
+              one another by keeping home addresses and personal information private.
             </p>
           </div>
         </div>
@@ -724,7 +765,14 @@
       <div class="footer-brand">
         <img class="brand-mark brand-mark-image" src="logo/community-logo.svg" alt="" /><strong>CommuNect</strong>
       </div>
-      <p>Connecting residents, strengthening communities.</p>
+      <p><strong>Emergency Hotlines:</strong></p>
+      <div class="footer-emergency">
+        911 – National Emergency
+        <span>|</span>
+        143 – Philippine Red Cross
+        <span>|</span>
+        0976-666-4589 – Barangay Hotline
+      </div>
       <small
         >© <span id="year"></span> CommuNect · Barangay Community Portal</small
       >
@@ -912,6 +960,6 @@
       </div>
     </div>
     <div id="toast" class="toast" role="status"></div>
-    <script src="js/app.js?v=20261130-assistance-spacing"></script>
+    <script src="js/app.js?v=20261201-faster-pauses"></script>
   </body>
 </html>
