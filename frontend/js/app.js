@@ -394,7 +394,7 @@ async function loadAnnouncements() {
               const isPinned = isAnnouncementPinnedToday(item);
               const isArchived = Number(item.is_archived) === 1;
               return `
-      <article class="content-card content-card-with-bottom-actions${isPinned ? " announcement-pinned" : ""}"><div class="meta">${escapeHTML(item.category || "Barangay update")} · ${formatDate(item.published_at || item.created_at)}${isPinned ? '<span class="announcement-pin">Pinned today</span>' : ""}</div>
+      <article class="content-card content-card-with-bottom-actions${isPinned ? " announcement-pinned" : ""}"><div class="meta">${escapeHTML(item.category || "Barangay update")} · ${formatDate(item.published_at || item.created_at)}${isPinned ? '<span class="announcement-pin">Pinned</span>' : ""}</div>
               <h3>${escapeHTML(item.title)}</h3>${item.event_date ? `<p class="announcement-event-date">Event date: ${formatDateOnly(item.event_date)}</p>` : ""}<p>${escapeHTML(item.content || item.description || "")}</p><div class="content-card-actions">${isArchived ? '<span class="announcement-archived-badge">Archived</span>' : renderArchiveButton("announcement", item.id)}${renderDeleteButton("announcement", item.id)}</div></article>`;
             })
             .join("")
