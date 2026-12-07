@@ -476,7 +476,7 @@ async function loadEvents() {
       .map(
         (item) => {
           const registered = Boolean(Number(item.has_registered));
-          return `<article class="content-card"><div class="meta">Event date · ${formatDate(item.event_date || item.date)}</div><h3>${escapeHTML(item.title)}</h3><p>${escapeHTML(item.description || "")}</p><p><strong>Location:</strong> ${escapeHTML(item.location || "To be announced")}</p><button class="btn btn-outline btn-small event-interest-btn" data-event-register="${escapeHTML(item.id)}" data-event-registered="${registered}">${registered ? "Interest registered" : "Register interest"}</button>${renderDeleteButton("event", item.id)}</article>`;
+          return `<article class="content-card event-card"><div class="meta">Event date · ${formatDate(item.event_date || item.date)}</div><h3>${escapeHTML(item.title)}</h3><p>${escapeHTML(item.description || "")}</p><p><strong>Location:</strong> ${escapeHTML(item.location || "To be announced")}</p><div class="content-card-actions event-card-actions"><button class="btn btn-outline btn-small event-interest-btn" data-event-register="${escapeHTML(item.id)}" data-event-registered="${registered}" aria-pressed="${registered}">${registered ? "Registered interest" : "Register interest"}</button>${renderDeleteButton("event", item.id)}</div></article>`;
         },
       )
       .join(""),
@@ -1375,7 +1375,7 @@ document.addEventListener("click", async (e) => {
       register.disabled = false;
       register.dataset.eventRegistered = String(wasRegistered);
       register.textContent = wasRegistered
-        ? "Interest registered"
+        ? "Registered interest"
         : "Register interest";
     }
   }

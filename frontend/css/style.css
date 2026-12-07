@@ -629,6 +629,16 @@ nav {
   padding-top: 12px;
 }
 
+.event-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.event-card-actions {
+  margin-top: auto;
+  padding-top: 12px;
+}
+
 .assistance-card h3 {
   margin-bottom: 4px;
 }
