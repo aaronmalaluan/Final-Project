@@ -11,6 +11,7 @@ router.get('/', eventController.getAllEvents);
 router.get('/:id', eventController.getEventById);
 router.post('/', auth, role('official', 'admin'), eventController.createEvent);
 router.post('/:id/register', auth, eventController.registerForEvent);
+router.delete('/:id/register', auth, eventController.unregisterFromEvent);
 router.put('/:id', auth, role('official', 'admin'), eventController.updateEvent);
 router.delete('/:id', auth, role('admin'), eventController.deleteEvent);
 

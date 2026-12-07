@@ -88,6 +88,7 @@ Deploy both folders using the steps in [the backend Render deployment guide](../
 | Create event | POST | `/api/events` |
 | Delete event (admin only) | DELETE | `/api/events/:id` |
 | Register for event | POST | `/api/events/:id/register` |
+| Remove event registration | DELETE | `/api/events/:id/register` |
 | Assistance programs | GET | `/api/assistance` |
 | Create assistance program | POST | `/api/assistance` |
 | Delete assistance program (admin only) | DELETE | `/api/assistance/:id` |
@@ -105,7 +106,7 @@ Archive routes require an authenticated official or administrator account.
 Archived announcements remain visible to residents and are marked as archived.
 Archived assistance programs remain visible to residents and are marked as archived. Assistance programs are pinned at the top on their deadline date and return to their original order afterward.
 For existing databases, run `ALTER TABLE archived_records MODIFY entity_type ENUM('concern','lost_found','announcement','assistance') NOT NULL;` to enable assistance archives.
-Event registrations are limited to one per account for each event.
+Event registrations are limited to one per account for each event. Residents can remove their registration by clicking the event interest button again.
 Content deletion requires an authenticated administrator account. Lost-and-found deletion only applies to listings marked `Found`.
 
 ## 6. Session and CORS settings

@@ -311,3 +311,21 @@ exports.registerForEvent = async (req, res) => {
         }
     }
 };
+
+exports.unregisterFromEvent = async (req, res) => {
+    if (!validId(req.params.id)) {
+        return res.status(400).json({ message: 'Invalid event ID.' });
+    }
+
+    try {
+        await db.execute(
+            'DELETE FROM event_registrations WHERE event_id = ? AND user_id = ?',
+            [req.params.id, req.session.userId]
+        );
+
+        res.json({ message: 'Your event interest was removed.' });
+    } catch (error) {
+        console.error('Event unregistration error:', error);
+        res.status(500).json({ message: 'Unable to remove your event interest.' });
+    }
+};
